@@ -59,6 +59,10 @@
     <string name="pref_search_bar_summary">Show Google search bar at the bottom of the Home screen</string>
     <string name="pref_wallet_title">Google Wallet</string>
     <string name="pref_wallet_summary">Double-press the Power button when the screen is off to open Google Wallet</string>
+    <string name="pref_double_press_camera_title">Double-press power: Camera</string>
+    <string name="pref_double_press_camera_summary">Double-press the Power button to launch camera (secure camera when locked, default camera when unlocked)</string>
+    <string name="pref_hans_exempt_title">Exempt Google from HANS</string>
+    <string name="pref_hans_exempt_summary">Prevent ColorOS HANS from freezing the Google app in the background</string>
     <string name="pref_android_auto_title">Android Auto</string>
     <string name="pref_android_auto_summary">Restore privileged permissions and Connection &amp; sharing entry</string>
     <string name="pref_android_auto_summary_need_companion">Restore permissions and Connection &amp; sharing entry; requires companion</string>

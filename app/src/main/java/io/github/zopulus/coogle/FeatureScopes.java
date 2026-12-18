@@ -17,7 +17,7 @@ public final class FeatureScopes {
             case FeaturePolicy.NAVIGATION -> List.of("system", "com.android.systemui", "com.android.settings", "com.android.launcher", GOOGLE);
             case FeaturePolicy.SEARCH_BAR -> List.of("system", "com.android.launcher");
             case FeaturePolicy.GOOGLE_ENTRY -> List.of("com.android.settings");
-            case FeaturePolicy.GMS -> List.of("system");
+            case FeaturePolicy.GMS, FeaturePolicy.DOUBLE_PRESS_CAMERA, FeaturePolicy.HANS_EXEMPT -> List.of("system");
             case FeaturePolicy.LENS -> List.of(GOOGLE);
             case FeaturePolicy.ACTION_BUTTON_LENS -> List.of(GOOGLE, "com.oplus.gesture");
             case FeaturePolicy.GALLERY_LENS -> List.of(GOOGLE, GoogleAppFeatureHooks.GALLERY, "com.oplus.camera");
@@ -29,7 +29,8 @@ public final class FeatureScopes {
 
     /** Reload the affected packages only. Quick entries are installed at System UI startup. */
     public static List<String> reloadTargets(String feature) {
-        if (FeaturePolicy.requiresReboot(feature) || FeaturePolicy.requiresCompanion(feature)) return List.of();
+        if (FeaturePolicy.requiresReboot(feature) || FeaturePolicy.requiresCompanion(feature)
+                || FeaturePolicy.DOUBLE_PRESS_CAMERA.equals(feature) || FeaturePolicy.HANS_EXEMPT.equals(feature)) return List.of();
         if (FeaturePolicy.WALLET.equals(feature)) return List.of("com.google.android.apps.walletnfcrel");
         return required(feature);
     }

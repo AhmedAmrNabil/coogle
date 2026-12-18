@@ -97,10 +97,11 @@ data class CoogleState(
             FeaturePolicy.ACTION_BUTTON_LENS,
             FeaturePolicy.GALLERY_LENS,
             FeaturePolicy.WALLET,
+            FeaturePolicy.DOUBLE_PRESS_CAMERA,
             FeaturePolicy.ANDROID_AUTO,
             FeaturePolicy.LIVE_CAPTION,
             FeaturePolicy.QUICK_ENTRIES,
         )
-        val featureKeys = featuresPageKeys + listOf(FeaturePolicy.GMS, FeaturePolicy.GOOGLE_ENTRY)
+        val featureKeys = featuresPageKeys + listOf(FeaturePolicy.GMS, FeaturePolicy.GOOGLE_ENTRY, FeaturePolicy.HANS_EXEMPT)
     }
 }

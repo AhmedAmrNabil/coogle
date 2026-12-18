@@ -5,7 +5,8 @@ public final class FeaturePolicy {
     public static final String NAVIGATION="navigation", GMS="gms",
             GOOGLE_ENTRY="google_entry", SEARCH_BAR="search_bar", HEY_GOOGLE="hey_google",
             ANDROID_AUTO="android_auto", LIVE_CAPTION="live_caption", LENS="lens",
-            WALLET="wallet", QUICK_ENTRIES="quick_entries", ACTION_BUTTON_LENS="action_button_lens",
+            WALLET="wallet", DOUBLE_PRESS_CAMERA="double_press_camera", HANS_EXEMPT="hans_exempt",
+            QUICK_ENTRIES="quick_entries", ACTION_BUTTON_LENS="action_button_lens",
             GALLERY_LENS="gallery_lens";
     // Locator/cache identifier for the camera integration.
     public static final String CAMERA_LENS="camera_lens";

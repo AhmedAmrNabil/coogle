@@ -24,6 +24,8 @@ public final class CoogleModule extends XposedModule {
         MigrationEntry.hookSystem(param.getClassLoader());
         SearchBarFeatureHook.install(hooks, param.getClassLoader());
         SignalModelHooks.install(hooks, param.getClassLoader());
+        CameraPowerHooks.install(hooks, param.getClassLoader());
+        HansProcessFreezeHooks.install(hooks, param.getClassLoader());
         hooks.info("SYSTEM native assistant and hotword initialization complete");
     }
 

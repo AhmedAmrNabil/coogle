@@ -1148,6 +1148,11 @@ private fun SettingsGroupBuilder.otherFeatureRows(
             stringResource(R.string.pref_wallet_title), stringResource(R.string.pref_wallet_summary),
             state, onSetting)
     }
+    item(FeaturePolicy.DOUBLE_PRESS_CAMERA) { index, count ->
+        FeatureToggle(index, count, FeaturePolicy.DOUBLE_PRESS_CAMERA, ControlIcons.PhotoCamera,
+            stringResource(R.string.pref_double_press_camera_title), stringResource(R.string.pref_double_press_camera_summary),
+            state, onSetting)
+    }
     item(FeaturePolicy.ANDROID_AUTO) { index, count ->
         val icon = if (LocalUiStyle.current == UiStyle.COUI) ImageVector.vectorResource(R.drawable.ic_auto_coui) else ControlIcons.DirectionsCar
         FeatureToggle(index, count, FeaturePolicy.ANDROID_AUTO, icon,
@@ -1186,6 +1191,12 @@ private fun SettingsGroupBuilder.otherSettingsRows(
         val icon = if (LocalUiStyle.current == UiStyle.COUI) COUIIcons.Settings else ControlIcons.SettingsSuggest
         FeatureToggle(index, count, FeaturePolicy.GOOGLE_ENTRY, icon,
             stringResource(R.string.pref_google_entry_title), stringResource(R.string.pref_google_entry_summary),
+            state, onSetting)
+    }
+    item(FeaturePolicy.HANS_EXEMPT) { index, count ->
+        val icon = if (LocalUiStyle.current == UiStyle.COUI) COUIIcons.Unlock else ControlIcons.LockOpen
+        FeatureToggle(index, count, FeaturePolicy.HANS_EXEMPT, icon,
+            stringResource(R.string.pref_hans_exempt_title), stringResource(R.string.pref_hans_exempt_summary),
             state, onSetting)
     }
     item("companion_manage") { index, count ->

@@ -59,6 +59,10 @@
     <string name="pref_search_bar_summary">在桌面底部显示 Google 搜索框</string>
     <string name="pref_wallet_title">Google 钱包</string>
     <string name="pref_wallet_summary">息屏时双击电源键呼出 Google 钱包</string>
+    <string name="pref_double_press_camera_title">双击电源键打开相机</string>
+    <string name="pref_double_press_camera_summary">双击电源键快速启动相机（锁屏下打开安全相机，解锁后打开默认相机）</string>
+    <string name="pref_hans_exempt_title">豁免 Google 后台墓碑</string>
+    <string name="pref_hans_exempt_summary">避免 ColorOS HANS 在后台冻结 Google 应用</string>
     <string name="pref_android_auto_title">Android Auto</string>
     <string name="pref_android_auto_summary">补全特权权限与连接与共享入口</string>
     <string name="pref_android_auto_summary_need_companion">补全特权权限与连接与共享入口，需先安装附属模块</string>
