@@ -119,9 +119,13 @@ else
 fi
 if ! grep -Fqx "description=$description" "$MODDIR/module.prop" || ! grep -Fqx "name=$mod_name" "$MODDIR/module.prop"; then
     tmp="$MODDIR/module.prop.tmp.$$"
-    sed -e '/^description=/d' -e '/^name=/d' "$MODDIR/module.prop" > "$tmp" &&
+    sed -e '/^description=/d' -e '/^name=/d' "$MODDIR/module.prop" > "$tmp" || { rm -f "$tmp"; exit 1; }
+    if grep -q '^id=coogle_companion$' "$tmp"; then
         printf 'name=%s\ndescription=%s\n' "$mod_name" "$description" >> "$tmp" &&
-        chmod 0644 "$tmp" &&
-        mv -f "$tmp" "$MODDIR/module.prop" || { rm -f "$tmp"; exit 1; }
+            chmod 0644 "$tmp" &&
+            mv -f "$tmp" "$MODDIR/module.prop" || { rm -f "$tmp"; exit 1; }
+    else
+        rm -f "$tmp"
+    fi
 fi
 printf '%s\n' "$description"
