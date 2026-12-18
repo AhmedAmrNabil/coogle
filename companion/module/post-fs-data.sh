@@ -25,6 +25,7 @@ if ! apply_features || ! prepare_google_mount "$MODDIR"; then
     save_features "$MODDIR/applied-features.conf"
     exit 1
 fi
+prepare_play_store_mount "$MODDIR"
 if [ -f "$MODDIR/component-error" ]; then
     rm -f "$MODDIR/component-error" "$MODDIR/skip_mount"
 fi
