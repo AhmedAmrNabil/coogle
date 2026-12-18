@@ -15,9 +15,11 @@ final class CompanionSettings {
         boolean previousHey = requested(settings, FeaturePolicy.HEY_GOOGLE);
         boolean previousAuto = requested(settings, FeaturePolicy.ANDROID_AUTO);
         boolean previousCaption = requested(settings, FeaturePolicy.LIVE_CAPTION);
+        boolean previousDsp = requested(settings, FeaturePolicy.DSP);
         boolean hey = FeaturePolicy.HEY_GOOGLE.equals(key) ? enabled : previousHey;
         boolean auto = FeaturePolicy.ANDROID_AUTO.equals(key) ? enabled : previousAuto;
         boolean caption = FeaturePolicy.LIVE_CAPTION.equals(key) ? enabled : previousCaption;
+        boolean dsp = FeaturePolicy.DSP.equals(key) ? enabled : previousDsp;
         var change = new CompanionInstaller.Change();
         try {
             String state = change.apply(context,
@@ -25,9 +27,10 @@ final class CompanionSettings {
                     auto,
                     enabled && FeaturePolicy.ANDROID_AUTO.equals(key),
                     caption,
-                    enabled && FeaturePolicy.LIVE_CAPTION.equals(key));
+                    enabled && FeaturePolicy.LIVE_CAPTION.equals(key),
+                    dsp);
             if (enabled && !installed(state)) throw new UserException(R.string.err_companion_required);
-            syncPreferences(settings, hey, auto, caption, state,
+            syncPreferences(settings, hey, auto, caption, dsp, state,
                     hey && !FeaturePolicy.HEY_GOOGLE.equals(key) && settings.getBoolean("hey_blocked", false),
                     auto && !FeaturePolicy.ANDROID_AUTO.equals(key) && settings.getBoolean("auto_blocked", false),
                     caption && !FeaturePolicy.LIVE_CAPTION.equals(key) && settings.getBoolean("caption_blocked", false));
@@ -49,11 +52,12 @@ final class CompanionSettings {
         boolean hey = requested(settings, FeaturePolicy.HEY_GOOGLE);
         boolean auto = requested(settings, FeaturePolicy.ANDROID_AUTO);
         boolean caption = requested(settings, FeaturePolicy.LIVE_CAPTION);
+        boolean dsp = requested(settings, FeaturePolicy.DSP);
         boolean mismatch = installed(state)
-                && (hey != result.hey() || auto != result.auto() || caption != result.caption());
+                && (hey != result.hey() || auto != result.auto() || caption != result.caption() || dsp != result.dsp());
         // Refresh never rewrites a requested switch. A missing component only
         // suppresses its own runtime path until the two sides are reconciled.
-        syncPreferences(settings, hey, auto, caption, state,
+        syncPreferences(settings, hey, auto, caption, dsp, state,
                 hey && !result.hey(), auto && !result.auto(), caption && !result.caption());
         return mismatch ? "MISMATCH" : state;
     }
@@ -62,6 +66,7 @@ final class CompanionSettings {
         boolean hey = requested(settings, FeaturePolicy.HEY_GOOGLE);
         boolean auto = requested(settings, FeaturePolicy.ANDROID_AUTO);
         boolean caption = requested(settings, FeaturePolicy.LIVE_CAPTION);
+        boolean dsp = requested(settings, FeaturePolicy.DSP);
         String proof = "";
         boolean missingCaption = false;
         if (caption) {
@@ -79,7 +84,7 @@ final class CompanionSettings {
         while (true) {
             try {
                 state = CompanionInstaller.installAndSetFeatures(context, hey, auto, stageAuto,
-                        caption, stageCaption, proof, install);
+                        caption, stageCaption, dsp, proof, install);
                 break;
             } catch (UserException failure) {
                 if (stageAuto && failure.messageRes == R.string.err_android_auto_not_installed) {
@@ -95,7 +100,7 @@ final class CompanionSettings {
         if (!installed(state) && !"DISABLED".equals(state))
             throw new UserException(R.string.err_companion_required);
         try {
-            syncPreferences(settings, hey, auto, caption, state, false, auto && !stageAuto, caption && !stageCaption);
+            syncPreferences(settings, hey, auto, caption, dsp, state, false, auto && !stageAuto, caption && !stageCaption);
         } catch (UserException | RuntimeException failure) {
             // The module is already installed. Reconcile on the next foreground check.
             throw new UserException(R.string.err_companion_sync, failure);
@@ -103,13 +108,14 @@ final class CompanionSettings {
         return state;
     }
 
-    private static void syncPreferences(SharedPreferences settings, boolean hey, boolean auto, boolean caption,
+    private static void syncPreferences(SharedPreferences settings, boolean hey, boolean auto, boolean caption, boolean dsp,
                                         String state, boolean heyBlocked, boolean autoBlocked, boolean captionBlocked)
             throws UserException {
         boolean ready = installed(state), known = !"MISSING".equals(state);
         if (hey == requested(settings, FeaturePolicy.HEY_GOOGLE)
                 && auto == requested(settings, FeaturePolicy.ANDROID_AUTO)
                 && caption == requested(settings, FeaturePolicy.LIVE_CAPTION)
+                && dsp == requested(settings, FeaturePolicy.DSP)
                 && heyBlocked == settings.getBoolean("hey_blocked", false)
                 && autoBlocked == settings.getBoolean("auto_blocked", false)
                 && captionBlocked == settings.getBoolean("caption_blocked", false)
@@ -119,12 +125,13 @@ final class CompanionSettings {
                 .putBoolean(FeaturePolicy.HEY_GOOGLE, hey)
                 .putBoolean(FeaturePolicy.ANDROID_AUTO, auto)
                 .putBoolean(FeaturePolicy.LIVE_CAPTION, caption)
+                .putBoolean(FeaturePolicy.DSP, dsp)
                 .putBoolean("hey_blocked", heyBlocked)
                 .putBoolean("auto_blocked", autoBlocked)
                 .putBoolean("caption_blocked", captionBlocked)
                 .putBoolean("companion_ready", ready)
                 .putBoolean("companion_known", known),
-                FeaturePolicy.HEY_GOOGLE, FeaturePolicy.ANDROID_AUTO, FeaturePolicy.LIVE_CAPTION,
+                FeaturePolicy.HEY_GOOGLE, FeaturePolicy.ANDROID_AUTO, FeaturePolicy.LIVE_CAPTION, FeaturePolicy.DSP,
                 "companion_ready", "companion_known", "hey_blocked", "auto_blocked", "caption_blocked");
     }
 

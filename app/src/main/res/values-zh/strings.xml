@@ -63,6 +63,16 @@
     <string name="pref_double_press_camera_summary">双击电源键快速启动相机（锁屏下打开安全相机，解锁后打开默认相机）</string>
     <string name="pref_hans_exempt_title">豁免 Google 后台墓碑</string>
     <string name="pref_hans_exempt_summary">避免 ColorOS HANS 在后台冻结 Google 应用</string>
+    <string name="pref_dsp_title">硬件 DSP 唤醒</string>
+    <string name="pref_dsp_summary">使用高通 DSP 检测 Hey Google；关闭则改用软件检测（可避免部分固件 ADSP 崩溃）</string>
+    <string name="dsp_status_line">状态：%1$s • 模型：%2$s • ADSP 崩溃：%3$s</string>
+    <string name="dsp_det_dsp">DSP 运行中</string>
+    <string name="dsp_det_software">软件检测中</string>
+    <string name="dsp_det_unknown">未运行 / 未知</string>
+    <string name="dsp_mod_adapted">已适配</string>
+    <string name="dsp_mod_blocked">已拦截（安全）</string>
+    <string name="dsp_mod_skipped">已跳过（软件模式）</string>
+    <string name="dsp_mod_none">尚未加载</string>
     <string name="pref_android_auto_title">Android Auto</string>
     <string name="pref_android_auto_summary">补全特权权限与连接与共享入口</string>
     <string name="pref_android_auto_summary_need_companion">补全特权权限与连接与共享入口，需先安装附属模块</string>

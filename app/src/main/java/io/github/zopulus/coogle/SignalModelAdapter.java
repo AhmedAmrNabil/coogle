@@ -3,17 +3,14 @@ package io.github.zopulus.coogle;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.Arrays;
-import java.util.HexFormat;
 import java.util.Map;
 import java.util.zip.CRC32;
 
-/** Adapts one verified model without editing the input or persisted data. */
+/** Adapts a TFLite hotword model without editing the input or persisted data. */
 final class SignalModelAdapter {
     private static byte[] cachedOriginal;
     private static byte[] cachedAdapted;
-    private static final String HASH = "8554a20caff43eb07c93b1162a1c06ee2a9152ef5e86dc39ebd15450e59c71f5";
     private static final Map<String, String> NAMES = Map.of(
         "Framer", "SignalFramer", "Window", "SignalWindow",
         "FftAutoScale", "SignalFftAutoScale", "Rfft", "SignalRfft",
@@ -35,8 +32,12 @@ final class SignalModelAdapter {
             return cachedAdapted.clone();
         }
         original = original.clone();
-        String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(original));
-        if (!HASH.equals(hash)) throw new IllegalArgumentException("Unrecognized model");
+        // Verify TFLite FlatBuffer magic ("TFL3") instead of pinning a single model hash,
+        // since Google App updates ship newer hotword models with the same 10 custom ops.
+        if (original.length < 16 || original[4] != 'T' || original[5] != 'F'
+                || original[6] != 'L' || original[7] != '3') {
+            throw new IllegalArgumentException("Unrecognized model");
+        }
         ByteBuffer input = ByteBuffer.wrap(original).order(ByteOrder.LITTLE_ENDIAN);
         byte[] copy = Arrays.copyOf(original, original.length + 1024);
         ByteBuffer output = ByteBuffer.wrap(copy).order(ByteOrder.LITTLE_ENDIAN);

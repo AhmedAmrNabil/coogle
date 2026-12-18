@@ -11,7 +11,7 @@ final class CompanionInstaller {
     private static final String DIR="/data/adb/modules/coogle_companion";
     static final int REQUIRED_PAYLOAD_REVISION = 5;
     private static final int CAPTION_PAYLOAD_REVISION = 13;
-    record CheckResult(String state, boolean hey, boolean auto, boolean caption) {}
+    record CheckResult(String state, boolean hey, boolean auto, boolean caption, boolean dsp) {}
     static CheckResult checkResult() throws Exception {
         String raw = run(statusCommand() + "; printf 'CONFIG\\n'; "
                 + "if [ ! -s \"$d/caption-proof\" ] || { [ \"$pending\" = 0 ] && grep -qx failed \"$d/caption-status\" 2>/dev/null; }; then "
@@ -21,17 +21,19 @@ final class CompanionInstaller {
         if (split < 0) throw new UserException(R.string.err_companion_status);
         String state = state(raw.substring(0, split));
         String config = raw.substring(split + "\nCONFIG".length()).trim();
-        if (CompanionSettings.installed(state) && !config.matches("hey=[01]\\nauto=[01](\\ncaption=[01])?"))
+        if (CompanionSettings.installed(state) && !config.matches("hey=[01]\\nauto=[01](\\ncaption=[01])?(\\ndsp=[01])?"))
             throw new UserException(R.string.err_companion_status);
-        boolean hey = false, auto = false, caption = false;
+        boolean hey = false, auto = false, caption = false, dsp = true;
         for (String line : config.split("\n")) {
             switch (line) {
                 case "hey=1" -> hey = true;
                 case "auto=1" -> auto = true;
                 case "caption=1" -> caption = true;
+                case "dsp=0" -> dsp = false;
+                case "dsp=1" -> dsp = true;
             }
         }
-        return new CheckResult(state, hey, auto, caption);
+        return new CheckResult(state, hey, auto, caption, dsp);
     }
     // Only queried on demand. Never persist the live detector state in module.prop.
     static String detectorState() throws Exception {
@@ -40,15 +42,28 @@ final class CompanionInstaller {
                 + "if [ -x /data/adb/ksu/bin/busybox ]; then /data/adb/ksu/bin/busybox awk -f \"$d/hotword-status.awk\"; "
                 + "else awk -f \"$d/hotword-status.awk\"; fi", 7).trim();
     }
+    static String dspStatus() throws Exception {
+        String raw = run("d=" + DIR + "; "
+                + "det=$(dumpsys -t 5 voiceinteraction 2>/dev/null | "
+                + "if [ -x /data/adb/ksu/bin/busybox ]; then /data/adb/ksu/bin/busybox awk -f \"$d/hotword-status.awk\" 2>/dev/null; "
+                + "else awk -f \"$d/hotword-status.awk\" 2>/dev/null; fi); "
+                + "[ -n \"$det\" ] || det=unknown; "
+                + "sig=$(grep -hE 'SIGNAL_MODEL (adapted|blocked|skipped|unchanged)' /data/adb/lspd/log/modules_*.log 2>/dev/null | tail -n 1); "
+                + "case \"$sig\" in *adapted*) mod=adapted;; *blocked*) mod=blocked;; *skipped*) mod=skipped;; *unchanged*) mod=unchanged;; *) mod=none;; esac; "
+                + "c=$(dmesg 2>/dev/null | grep -c 'EX:audio_process' || true); "
+                + "printf '%s|%s|%s\\n' \"$det\" \"$mod\" \"$c\"", 15).trim();
+        int line = raw.lastIndexOf('\n');
+        return line >= 0 ? raw.substring(line + 1).trim() : raw;
+    }
 
     // Persist one private undo record per module. A stale record cannot match another save.
     static final class Change {
         private final String id = java.util.UUID.randomUUID().toString();
         private boolean started;
-        String apply(Context context, boolean hey, boolean auto, boolean stageAuto, boolean caption, boolean stageCaption) throws Exception {
+        String apply(Context context, boolean hey, boolean auto, boolean stageAuto, boolean caption, boolean stageCaption, boolean dsp) throws Exception {
             String proof = stageCaption ? CaptionPackages.proof(context) : "";
             started = true;
-            String result = run("tx=" + id + "; " + controlCommand(hey, auto, stageAuto, caption, stageCaption, proof), 60);
+            String result = run("tx=" + id + "; " + controlCommand(hey, auto, stageAuto, caption, stageCaption, dsp, proof), 60);
             String trimmed = result.trim();
             // Preparation errors are returned before either configuration is touched.
             if (trimmed.startsWith("AUTO_") || trimmed.startsWith("CAPTION_")) started = false;
@@ -66,9 +81,11 @@ final class CompanionInstaller {
         }
     }
     private static String controlCommand(boolean heyGoogle, boolean androidAuto, boolean stageAuto,
-                                         boolean liveCaption, boolean stageCaption, String proof) {
-        String legacyConf = "hey=" + (heyGoogle ? "1" : "0") + "\\nauto=" + (androidAuto ? "1" : "0") + "\\n";
-        String fullConf = legacyConf + "caption=" + (liveCaption ? "1" : "0") + "\\n";
+                                         boolean liveCaption, boolean stageCaption, boolean dsp, String proof) {
+        String dspSuffix = "\\ndsp=" + (dsp ? "1" : "0") + "\\n";
+        String legacyConf = "hey=" + (heyGoogle ? "1" : "0") + "\\nauto=" + (androidAuto ? "1" : "0") + dspSuffix;
+        String fullConf = "hey=" + (heyGoogle ? "1" : "0") + "\\nauto=" + (androidAuto ? "1" : "0")
+                + "\\ncaption=" + (liveCaption ? "1" : "0") + dspSuffix;
         // Only the pending module will be mounted on the next boot. Stage there first
         // so an older live script cannot block the upgrade. Keep both configs in sync.
         String selectTarget = "t=" + DIR + "; if [ -f /data/adb/modules_update/coogle_companion/module.prop ]; then "
@@ -148,8 +165,8 @@ final class CompanionInstaller {
         };
     }
     static String installAndSetFeatures(Context context, boolean heyGoogle, boolean androidAuto, boolean stageAuto,
-                                        boolean liveCaption, boolean stageCaption, String proof, boolean install) throws Exception {
-        String command = controlCommand(heyGoogle, androidAuto, stageAuto, liveCaption, stageCaption, proof);
+                                        boolean liveCaption, boolean stageCaption, boolean dsp, String proof, boolean install) throws Exception {
+        String command = controlCommand(heyGoogle, androidAuto, stageAuto, liveCaption, stageCaption, dsp, proof);
         if (!install) return state(run(command, 60));
         Path zip = context.getCacheDir().toPath().resolve("coogle-companion.zip");
         try {

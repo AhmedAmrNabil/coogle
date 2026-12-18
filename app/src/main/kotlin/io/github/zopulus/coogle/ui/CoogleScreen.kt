@@ -1101,6 +1101,13 @@ private fun SettingsGroupBuilder.assistantSearchRows(
             "Hey Google", stringResource(state.heySummaryRes),
             state, onSetting, onHeyGoogleInfo)
     }
+    item(FeaturePolicy.DSP) { index, count ->
+        val icon = if (LocalUiStyle.current == UiStyle.COUI) COUIIcons.Settings else ControlIcons.SettingsSuggest
+        FeatureToggle(index, count, FeaturePolicy.DSP, icon,
+            stringResource(R.string.pref_dsp_title),
+            formatDspSummary(stringResource(R.string.pref_dsp_summary), state.dspStatus),
+            state, onSetting)
+    }
     item(FeaturePolicy.NAVIGATION) { index, count ->
         val icon = if (LocalUiStyle.current == UiStyle.COUI) ImageVector.vectorResource(R.drawable.ic_navigation_coui) else ControlIcons.TouchApp
         FeatureToggle(index, count, FeaturePolicy.NAVIGATION, icon,
@@ -1633,4 +1640,22 @@ internal fun ToggleRow(index: Int, count: Int, icon: ImageVector, title: String,
                 uncheckedIconColor = MaterialTheme.colorScheme.surfaceContainerHighest)
         )
     }
+}
+
+@Composable
+private fun formatDspSummary(base: String, raw: String): String {
+    val parts = raw.split('|')
+    if (parts.size != 3) return base
+    val det = when (parts[0]) {
+        "dsp" -> stringResource(R.string.dsp_det_dsp)
+        "software" -> stringResource(R.string.dsp_det_software)
+        else -> stringResource(R.string.dsp_det_unknown)
+    }
+    val mod = when (parts[1]) {
+        "adapted" -> stringResource(R.string.dsp_mod_adapted)
+        "blocked", "unchanged" -> stringResource(R.string.dsp_mod_blocked)
+        "skipped" -> stringResource(R.string.dsp_mod_skipped)
+        else -> stringResource(R.string.dsp_mod_none)
+    }
+    return "$base\n" + stringResource(R.string.dsp_status_line, det, mod, parts[2])
 }

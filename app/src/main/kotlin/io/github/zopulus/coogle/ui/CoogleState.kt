@@ -33,6 +33,7 @@ data class CoogleState(
     val companion: CompanionState = CompanionState.UNKNOWN,
     val companionChecking: Boolean = false,
     val companionError: String = "",
+    val dspStatus: String = "",
     @get:StringRes val detectorSummary: Int? = null,
     val restartTargets: List<String> = emptyList(),
     val iconHidden: Boolean = false,
@@ -102,6 +103,6 @@ data class CoogleState(
             FeaturePolicy.LIVE_CAPTION,
             FeaturePolicy.QUICK_ENTRIES,
         )
-        val featureKeys = featuresPageKeys + listOf(FeaturePolicy.GMS, FeaturePolicy.GOOGLE_ENTRY, FeaturePolicy.HANS_EXEMPT)
+        val featureKeys = featuresPageKeys + listOf(FeaturePolicy.GMS, FeaturePolicy.GOOGLE_ENTRY, FeaturePolicy.HANS_EXEMPT, FeaturePolicy.DSP)
     }
 }

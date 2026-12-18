@@ -29,6 +29,14 @@ final class SignalModelHooks {
                     Class.forName("android.hardware.soundtrigger.SoundTrigger$RecognitionConfig", false, loader), boolean.class);
             hooks.install(start, chain -> {
                 if (!FeatureConfig.enabled(FeaturePolicy.HEY_GOOGLE)) return chain.proceed();
+                // In software-only mode (dsp=false) the Android SoundTrigger software module
+                // (Id=1) uses the original TFLite operator names (Framer, Pcan, etc.).
+                // Adapting them to Signal* variants would break software hotword detection,
+                // so skip the model transformation entirely.
+                if (!FeatureConfig.enabled(FeaturePolicy.DSP)) {
+                    hooks.info("SIGNAL_MODEL skipped: software-only mode (dsp=false)");
+                    return chain.proceed();
+                }
                 Object source = chain.getArg(1);
                 Object replacement = null;
                 if (Integer.valueOf(101).equals(chain.getArg(0)) && source != null) {
@@ -42,7 +50,10 @@ final class SignalModelHooks {
                             hooks.info("SIGNAL_MODEL adapted in memory id=101 bytes=" + original.length + "->" + adapted.length);
                         }
                     } catch (Exception failure) {
-                        hooks.error("SIGNAL_MODEL unchanged: adaptation rejected", failure);
+                        hooks.error("SIGNAL_MODEL blocked: adaptation rejected", failure);
+                        // Return STATUS_ERROR (Integer.MIN_VALUE) instead of forwarding an unadapted
+                        // model to the Qualcomm HAL, which would crash the ADSP.
+                        return Integer.MIN_VALUE;
                     }
                 }
                 if (replacement == null) return chain.proceed();
@@ -50,7 +61,7 @@ final class SignalModelHooks {
                 arguments[1] = replacement;
                 return chain.proceed(arguments);
             });
-            hooks.info("SIGNAL_MODEL READY constructor and startKeyphraseRecognition verified; known model only");
+            hooks.info("SIGNAL_MODEL READY constructor and startKeyphraseRecognition verified; known model only; dsp=" + FeatureConfig.enabled(FeaturePolicy.DSP));
         } catch (Throwable failure) {
             hooks.error("SIGNAL_MODEL SKIP incompatible framework", failure);
         }

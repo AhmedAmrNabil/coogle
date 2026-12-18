@@ -5,17 +5,22 @@ load_features() {
     hey=0
     auto=0
     caption=0
+    # dsp=1: use Qualcomm DSP SoundTrigger (module 0, requires resourcemanager.xml patch).
+    # dsp=0: use Android software SoundTrigger (module 1, no HAL patch needed).
+    # Defaults to 1 for backward compatibility with existing installations.
+    dsp=1
     [ -f "$1" ] || return 0
-    while IFS= read -r line; do
+    while IFS= read -r line || [ -n "$line" ]; do
         case "$line" in
             hey=0) hey=0 ;; hey=1) hey=1 ;;
             auto=0) auto=0 ;; auto=1) auto=1 ;;
             caption=0) caption=0 ;; caption=1) caption=1 ;;
+            dsp=0) dsp=0 ;; dsp=1) dsp=1 ;;
         esac
     done < "$1"
 }
 save_features() {
-    printf 'hey=%s\nauto=%s\ncaption=%s\n' "$hey" "$auto" "$caption" > "$1.tmp" && chmod 0600 "$1.tmp" && mv -f "$1.tmp" "$1"
+    printf 'hey=%s\nauto=%s\ncaption=%s\ndsp=%s\n' "$hey" "$auto" "$caption" "$dsp" > "$1.tmp" && chmod 0600 "$1.tmp" && mv -f "$1.tmp" "$1"
 }
 
 # Called before mounts, or on the new module directory during installation.
@@ -243,14 +248,17 @@ apply_features() {
     set -- system/product/priv-app/CoogleEnrollmentXGoogle \
         system/product/priv-app/CoogleEnrollmentYGoogle \
         system/framework/com.android.hotwordenrollment.common.util.jar \
-        system/etc/sysconfig/coogle-hotword-library.xml \
-        system/odm/etc/resourcemanager.xml
+        system/etc/sysconfig/coogle-hotword-library.xml
     select_group "$hey" "$@" || return 1
     if [ "$hey" = 1 ] && ! has_enrollment; then
         hey=0
         select_group 0 "$@" || return 1
     fi
-    if [ "$hey" = 1 ] && [ -f "$MODDIR/system/odm/etc/resourcemanager.xml" ]; then
+    # Mount resourcemanager.xml only when both hey=1 AND dsp=1.
+    mount_audio=0
+    [ "$hey" = 1 ] && [ "$dsp" = 1 ] && mount_audio=1
+    select_payload "$mount_audio" system/odm/etc/resourcemanager.xml || return 1
+    if [ "$mount_audio" = 1 ] && [ -f "$MODDIR/system/odm/etc/resourcemanager.xml" ]; then
         if restore_odm_labels; then
             if [ "$(cat "$MODDIR/audio-state" 2>/dev/null)" = label-failed ]; then
                 printf 'prepared\n' > "$MODDIR/audio-state"

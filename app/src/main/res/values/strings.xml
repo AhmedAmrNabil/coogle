@@ -63,6 +63,16 @@
     <string name="pref_double_press_camera_summary">Double-press the Power button to launch camera (secure camera when locked, default camera when unlocked)</string>
     <string name="pref_hans_exempt_title">Exempt Google from HANS</string>
     <string name="pref_hans_exempt_summary">Prevent ColorOS HANS from freezing the Google app in the background</string>
+    <string name="pref_dsp_title">Hardware DSP hotword</string>
+    <string name="pref_dsp_summary">Use Qualcomm DSP for Hey Google; disable to use software detection (avoids ADSP crashes on unsupported firmware)</string>
+    <string name="dsp_status_line">Status: %1$s • Model: %2$s • ADSP crashes: %3$s</string>
+    <string name="dsp_det_dsp">DSP active</string>
+    <string name="dsp_det_software">Software active</string>
+    <string name="dsp_det_unknown">Inactive / unknown</string>
+    <string name="dsp_mod_adapted">Adapted</string>
+    <string name="dsp_mod_blocked">Blocked (safe)</string>
+    <string name="dsp_mod_skipped">Skipped (software)</string>
+    <string name="dsp_mod_none">Not yet loaded</string>
     <string name="pref_android_auto_title">Android Auto</string>
     <string name="pref_android_auto_summary">Restore privileged permissions and Connection &amp; sharing entry</string>
     <string name="pref_android_auto_summary_need_companion">Restore permissions and Connection &amp; sharing entry; requires companion</string>

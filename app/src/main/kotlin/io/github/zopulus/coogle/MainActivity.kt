@@ -315,14 +315,19 @@ class MainActivity : ComponentActivity() {
         companionCheckingState = true
         worker.execute {
             val result = runCatching {
-                CompanionState.valueOf(CompanionSettings.INSTANCE.refresh(settings))
+                val installed = CompanionState.valueOf(CompanionSettings.INSTANCE.refresh(settings))
+                val dsp = if (installed != CompanionState.MISSING && installed != CompanionState.DISABLED)
+                    runCatching { CompanionInstaller.dspStatus() }.getOrDefault("")
+                else ""
+                installed to dsp
             }
             mainHandler.post {
                 companionCheckingState = false
                 dispatchToActivity {
-                    result.onSuccess { installed ->
+                    result.onSuccess { (installed, dsp) ->
                         syncPreferences()
                         confirmCompanion(installed)
+                        state = state.copy(dspStatus = dsp)
                         if (state.dialog == DialogKind.COMPANION && installed != CompanionState.DISABLED &&
                             installed != CompanionState.MISSING && state.features[FeaturePolicy.HEY_GOOGLE] == true)
                             readDetector()
