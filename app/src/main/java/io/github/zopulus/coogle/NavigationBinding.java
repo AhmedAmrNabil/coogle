@@ -91,9 +91,15 @@ final class NavigationBinding {
         if (predicates.stream().anyMatch(method -> !method.getClassName().equals(navigation))) return null;
         List<MethodData> circle = booleanInvokes(dispatches.get(0), true).stream()
                 .filter(method -> method.getClassName().equals(features)).toList();
+        if (circle.size() != 1) return null;
+        String circleDesc = circle.get(0).getDescriptor();
+        String hiddenDesc = hidden.get(0).getDescriptor();
         List<MethodData> gemini = booleanInvokes(observers.get(0), true).stream()
-                .filter(method -> method.getClassName().equals(features)).toList();
-        if (circle.size() != 1 || gemini.size() != 1) return null;
+                .filter(method -> method.getClassName().equals(features)
+                        && !method.getDescriptor().equals(circleDesc)
+                        && !method.getDescriptor().equals(hiddenDesc))
+                .toList();
+        if (gemini.size() != 1) return null;
         Set<FieldData> holders = new LinkedHashSet<>();
         for (var usage : supported.getUsingFields()) {
             FieldData field = usage.getField();

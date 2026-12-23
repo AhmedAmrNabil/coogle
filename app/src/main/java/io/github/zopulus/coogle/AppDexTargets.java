@@ -174,7 +174,7 @@ final class AppDexTargets implements AutoCloseable {
 
     NavigationBinding resolveNavigation() throws ReflectiveOperationException, IOException {
         ensureLoaded();
-        String cacheKey = FeaturePolicy.NAVIGATION + ".gates-v1";
+        String cacheKey = FeaturePolicy.NAVIGATION + ".gates-v2";
         String saved = stored.getProperty(cacheKey);
         if (saved != null) {
             if (saved.isEmpty()) return null;
